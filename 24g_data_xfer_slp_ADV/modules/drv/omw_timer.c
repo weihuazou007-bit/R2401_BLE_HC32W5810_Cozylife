@@ -139,6 +139,11 @@ void omw_timer_it_clr(void)
 	*(volatile uint8_t*)(TIMER_BASE + 0xA4);
 }
 
+void omw_TimeX_it_clr(OMW_ENUM_TIMER TIMERx)
+{
+	*(volatile uint32_t*)(TIMER_BASE + 0x0C + (TIMERx * 0x14));
+}
+
 // void omw_timer_clock_sel (OMW_ENUM_TIMER TIMERx , OMW_ENUM_TIMER_CLK timer_clk)
 // {
 //   uint16_t tempreg = *(volatile uint32_t*)(SYS_CTRL_BASE + 0x30) ;

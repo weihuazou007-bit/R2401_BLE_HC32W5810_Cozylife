@@ -115,6 +115,7 @@ void omw_timer_en(OMW_ENUM_TIMER TIMERx,FunctionalState STATE);
 void omw_timer_it_en(OMW_ENUM_TIMER TIMERx,FunctionalState NEWSTATE);
 void omw_timer_it_clr (void);
 ITStatus omw_timer_get_it_status(OMW_ENUM_TIMER TIMERx);
+void omw_TimeX_it_clr(OMW_ENUM_TIMER TIMERx);
 #endif
 
 #endif

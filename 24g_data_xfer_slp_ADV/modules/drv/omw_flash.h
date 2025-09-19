@@ -4,6 +4,7 @@
 
 #include "omw_config.h"
 
+
 #define OMW_FLASH_SECTOR_SIZE OMW_FLASH_SS
 
 #ifdef OMW_FLASH_HAS_PE
@@ -11,6 +12,7 @@
 #else
 #define OMW_FLASH_PAGE_SIZE   OMW_FLASH_SECTOR_SIZE
 #endif
+
 
 static inline void omw_flash_lock()
 {
@@ -37,5 +39,8 @@ void omw_flash_get_device_addr(uint8_t *dev_addr);
 void omw_flash_sector_erase(uint32_t addr);
 #define omw_flash_page_erase(a)  omw_flash_erase(a)
 #endif
+
+void flash_deep_power_down(void);
+void flash_release_from_sleep_and_read_device_id(void);
 
 #endif

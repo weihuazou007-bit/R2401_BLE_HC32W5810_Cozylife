@@ -8,6 +8,7 @@
 #include "omw_gpio.h"
 #include "t1001_sleep_2g4.h"
 #include "omw_timer.h"
+#include "omw_flash.h"
 
 
 #ifdef OMW_EN_DEEP_SLEEP
@@ -35,6 +36,10 @@ static uint32_t addr_list[] =
 	(uint32_t)&CLIC->CLICINT[UART0_IRQn],
 	(uint32_t)&CLIC->CLICINT[TIMER0_IRQn],
 
+   /* RF regs */
+	0x42001070, 0x4200005C, 0x420000CC,
+//	0x42001004, 0x42001020, 0x42001024,
+	
     /* GPIO regs */
     0x40010200, 0x40010204, 0x40010208, 0x4001020C, 0x40010210, 0x40010214, 0x40010300, 0x40010304,
     0x40010010, 0x40010030, 0x40010040, 0x40010170, 0x40010180, 0x40010190, 0x400101A0, 0x40010140,
@@ -153,8 +158,17 @@ static void t1001_sleep_restore_reg_info_ext()
 	hc_Timer_sleep_restore_reg();
 }
 
+__RAM_CODE_SECTION
+static void opt_init_ext(void)
+{	
+	void (*otp_init_old)(void) = (void *)0x00000102;
+	otp_init_old();
+	//flash power on
+	flash_release_from_sleep_and_read_device_id();		//flash唤醒指令发送
+}
+
 #ifdef CONFIG_OTP_PROGRAM
-void (*otp_init)(void) = (void *)0x00000102;
+void (*otp_init)(void) = opt_init_ext;	//OTP区域供电使能API与Flash唤醒指令发送
 #endif
 
 #ifdef CONFIG_FLASH_PROGRAM
@@ -172,35 +186,20 @@ void flash_power_off(int p){
 }
 
 __RAM_CODE_SECTION
-void qspi_regs_restore()
+void qspi_regs_restore()	//唤醒时，flash通讯脚配置
 {
     #if (CONFIG_FLASH_PROGRAM)
-//    REG_WRT(0x40010208, QSPI_VDD_FUNC_REG_VAL);
+	#ifndef SOP16_5812B		
 	REG_WRT(0x40010208, QSPI_FLASH_FUNC_REG1_VAL);
-    REG_WRT(0x4001020C, QSPI_FLASH_FUNC_REG2_VAL);
-//    REG_WRT(0x40010210, QSPI_FLASH_FUNC_REG2_VAL);
-//    REG_WRT(0x40010300, QSPI_REMAP_REG_VAL);
-
-//    REG_WRT(0x40010030, QSPI_VDD_OE_REG_VAL);
-//    REG_WRT(0x40010040, QSPI_VDD_O_REG_VAL);
+    REG_WRT(0x4001020C, QSPI_FLASH_FUNC_REG2_VAL);	//10,12,14,15
+	#else
+	REG_WRT(0x40010204, QSPI_FLASH_FUNC_REG1_VAL);
+    REG_WRT(0x40010208, QSPI_FLASH_FUNC_REG2_VAL);	//4,6,8,9
+	#endif	
+	REG_WRT(0x40010300, QSPI_REMAP_REG_VAL);
     #endif
 }
 #endif
-
-// void omw_gpio_set_func(uint8_t pin, uint32_t cfg_val)
-// {
-//     volatile uint32_t * pcfg = (volatile uint32_t *)GPIO_ATF_BASE;
-
-//     uint32_t wof = (pin >> 2);
-//     uint32_t bof = (pin & 3);
-//     uint32_t msk = (0xFF << (8 * bof));
-//     uint32_t rv  = *(pcfg + wof);
-
-//     rv &= (~msk);
-//     rv |= (cfg_val << (8 * bof));
-
-//     *(pcfg + wof) = rv;
-// }
 
 void T1001_ChipSleepCriticalWork(void);
 
@@ -232,6 +231,15 @@ void t1001_cfg_wakeup_gpio(uint32_t gpio_mask, uint8_t is_n_wakeup)
     }
 }
 
+__RAM_CODE_SECTION
+void T1001_ChipSleepCriticalWork_ext(void)
+{
+	//flash power off	
+	flash_deep_power_down();	//flash休眠指令发送
+	
+	T1001_ChipSleepCriticalWork();	//原休眠底层函数
+}
+
 static uint8_t T1001_InternalSleep(uint32_t gpioWakeBitMask, uint32_t gpionWakeBitMask)
 {
     uint32_t  reg_save_buf[T1001_SLEEP_MAX_ADDR_NR_EXT];
@@ -239,12 +247,6 @@ static uint8_t T1001_InternalSleep(uint32_t gpioWakeBitMask, uint32_t gpionWakeB
     g_save_buf = reg_save_buf;
 
     unused_gpio_mask_when_sleep = OMW_WHEN_SLEEP_GPIO_MASK;
-
-    if (gpioWakeBitMask || gpionWakeBitMask)
-    {
-        t1001_cfg_wakeup_gpio(gpioWakeBitMask, 0);
-        t1001_cfg_wakeup_gpio(gpionWakeBitMask, 1);
-    }
 
     #ifdef OMW_SAVE_UART0_REGS
     uint32_t uart0_save_buf_lc[sizeof(uart_addr_idx_list)];
@@ -256,13 +258,19 @@ static uint8_t T1001_InternalSleep(uint32_t gpioWakeBitMask, uint32_t gpionWakeB
     uart1_save_buf = uart1_save_buf_lc;
     #endif
 
-    t1001_sleep_save_reg_info_ext();
+    t1001_sleep_save_reg_info_ext();	//休眠保护函数
+	
+	if (gpioWakeBitMask || gpionWakeBitMask)
+    {
+        t1001_cfg_wakeup_gpio(gpioWakeBitMask, 0);
+        t1001_cfg_wakeup_gpio(gpionWakeBitMask, 1);
+    }		//休眠唤醒GPIO宏配置
 
     // Clear sleep flag.
     AON_CTRL->CPU_RST_CLR = 0x3ff;
     AON_CTRL->WAKEUP_CLEAR = 0x1000000;
 
-    T1001_ChipSleepCriticalWork();
+    T1001_ChipSleepCriticalWork_ext();	//休眠底层函数，Flash休眠
 
     __disable_irq();
 
@@ -319,8 +327,8 @@ uint32_t omw_sleep_goto_sleep()
 {
     #ifdef CONFIG_FLASH_PROGRAM
     has_flash = CONFIG_FLASH_PROGRAM;
-    gpio_vdd_pin1 = OMW_FLASH_VDDIO_PIN1;
-    gpio_vdd_pin2 = OMW_FLASH_VDDIO_PIN2;
+//    gpio_vdd_pin1 = OMW_FLASH_VDDIO_PIN1;
+//    gpio_vdd_pin2 = OMW_FLASH_VDDIO_PIN2;
     #endif
 
     #ifdef CONFIG_OTP_PROGRAM

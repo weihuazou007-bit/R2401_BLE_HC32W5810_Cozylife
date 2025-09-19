@@ -17,40 +17,59 @@
 #define OMW_BLE_HOST_V0   //V1, V2
 
 #define OMW_TIMER
+//#define SOP16_5812B	//5812B的SOP16封装debug打开该宏
 
 #define OMW_EN_DEEP_SLEEP
-#ifdef OMW_EN_DEEP_SLEEP
+#ifdef OMW_EN_DEEP_SLEEP	//*sleep_en*******************//
 
-#define CONFIG_OTP_PROGRAM   0
-#define CONFIG_FLASH_PROGRAM 1
+#define CONFIG_OTP_PROGRAM   1	//OTP编译环境：只需要CONFIG_OTP_PROGRAM为1，CONFIG_FLASH_PROGRAM为0,且LD文件的ROM_base需要修改
+#define CONFIG_FLASH_PROGRAM 1	//flash编译环境：CONFIG_OTP_PROGRAM与CONFIG_OTP_PROGRAM都为1
 
-#if (CONFIG_FLASH_PROGRAM)
-//#define QSPI_VDD_FUNC_REG_VAL        0x18180000   //PIN 10, 11
-//#define QSPI_VDD_OE_REG_VAL          0x00000C00
-//#define QSPI_VDD_O_REG_VAL           0x00000C00
-
-#define QSPI_FLASH_FUNC_REG1_VAL     0x00190000  //PIN 10
-#define QSPI_FLASH_FUNC_REG2_VAL     0x19190019  //PIN 12,14,15
-//#define QSPI_REMAP_REG_VAL           0x00015423
+#if (CONFIG_FLASH_PROGRAM)	//*CONFIG_FLASH_PROGRAM*//
+#ifndef SOP16_5812B	
+#define QSPI_FLASH_FUNC_REG1_VAL    0x00190000  //PIN 10
+#define QSPI_FLASH_FUNC_REG2_VAL    0x19190019  //PIN 12，14，15
+#define QSPI_REMAP_REG_VAL          0x00543210
+#else
+#define QSPI_FLASH_FUNC_REG1_VAL    0x00190019  //PIN 4,6
+#define QSPI_FLASH_FUNC_REG2_VAL    0x00001919  //PIN 8,9
+#define QSPI_REMAP_REG_VAL          0x00543210
 #endif
+#endif	//*CONFIG_FLASH_PROGRAM*//
 
+#ifndef SOP16_5812B		//*sleep_gpio_fun*****//
+#define OMW_GPIO_WAKEUP_MASK  0					//高电平唤醒使能，bit位置1对应GPIO使能，休眠时该GPIO口状态为下拉
+#define OMW_GPIO_nWAKEUP_MASK 0x000004 			//低电平唤醒使能，bit位置1对应GPIO使能，休眠时该GPIO口状态为上拉
+#define OMW_UNUSED_GPIO_MASK     (0xC72BF8)		//工作状态时，未使用的GPIO配置宏。置0使能，使能后，如未进行单独的GPIO配置，则该GPIO状态为上电默认状态。相反置1，则保持高阻态。flash通讯脚位必须置0
+#define OMW_WHEN_SLEEP_GPIO_MASK (0xFFFFFB)		//休眠状态时，使用GPIO配置宏。置0使能，使能后，该GPIO口保持休眠前状态，与唤醒宏配合使用注意。置1，休眠时保持高阻态
+#else
 #define OMW_GPIO_WAKEUP_MASK  0
-#define OMW_GPIO_nWAKEUP_MASK 0x380004 //(1 << OMW_LOG_UART_RX_PIN)
-#define OMW_UNUSED_GPIO_MASK     (0xC72BF8)
-#define OMW_WHEN_SLEEP_GPIO_MASK (0xC72BF8)
+#define OMW_GPIO_nWAKEUP_MASK 0x000004 
+#define OMW_UNUSED_GPIO_MASK     (0xC720A8)
+#define OMW_WHEN_SLEEP_GPIO_MASK (0xFFFFFB)
+#endif		//*sleep_gpio_fun*****//
 
 #define OMW_SAVE_UART0_REGS
 #define OMW_FLASH_VDDIO_PIN1  0xff
-#define OMW_FLASH_VDDIO_PIN2  0xff
+#define OMW_FLASH_VDDIO_PIN2  0xff	
+#endif	//*sleep_en*******************//
+
+#define OMW_FLASE_BASE_ADDR  0x10000000
+#define OMW_FLASE_TOTAL_SIZE (256 * 1024)
+#define OMW_FLASH_TAIL_RS    (16 * 1024)
+#define OMW_FLASH_HAS_PE
+#define OMW_FLASH_SS_BITS  12
+#define OMW_FLASH_SS  (1 << OMW_FLASH_SS_BITS)
+#ifdef OMW_FLASH_HAS_PE
+#define OMW_FLASH_PS_BITS  8
+#define OMW_FLASH_PS  (1 << OMW_FLASH_PS_BITS)
+#else
+#define OMW_FLASH_PS  OMW_FLASH_SS
 #endif
 
 #define OMW_USE_STATIC_IRQ_TBL
 
 #define OMW_2G4_DMA_EN_IRQ
-//#define OMW_2G4_RX_ON_SLEEP
-#define OMW_2G4_ROLE_SLAVE_NO_SLP
-//#define OMW_2G4_ROLE_SLAVE_ON_SLP
-//#define OMW_2G4_ROLE_BOTH
 
 #if defined(OMW_BLE_CNTR_V0) || defined(OMW_BLE_HOST_V0)
 #define OMW_BLE_V0

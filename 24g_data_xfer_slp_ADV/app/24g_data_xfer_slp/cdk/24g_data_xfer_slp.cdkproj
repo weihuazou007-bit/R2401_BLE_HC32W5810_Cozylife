@@ -39,6 +39,9 @@
       <File Name="../../../modules/drv/omw_timer.c">
         <FileOption/>
       </File>
+      <File Name="../../../modules/drv/omw_flash.c">
+        <FileOption/>
+      </File>
     </VirtualDirectory>
     <VirtualDirectory Name="core">
       <VirtualDirectory Name="riscv">
@@ -299,7 +302,7 @@
   </BuildConfigs>
   <DebugSessions>
     <watchExpressions>rf_2g4_mgr:1;rx_ble_adv_data_buf:1</watchExpressions>
-    <memoryExpressions>0x42000000;0x200000fc;0x42000000;0x20000a1c</memoryExpressions>
+    <memoryExpressions>0x42001000;0x42000004;0x42000000;0x20000a1c</memoryExpressions>
     <statistics>;;32;;MHZ;;up</statistics>
     <peripheralTabs/>
     <WatchDisplayFormat>1</WatchDisplayFormat>

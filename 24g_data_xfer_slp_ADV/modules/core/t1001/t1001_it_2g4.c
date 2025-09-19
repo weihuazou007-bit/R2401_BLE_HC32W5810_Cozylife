@@ -15,7 +15,8 @@ ATTRIBUTE_ISR void  RADIO_DMA_Handler(void)
 
 ATTRIBUTE_ISR void  TIMER0_Handler(void)
 {
-    omw_timer_it_clr();
+//    omw_timer_it_clr();
+	omw_TimeX_it_clr(TIMER0);
 	num_timer1++;
 	num_timer2++;
 	if (num_timer1>=20) {

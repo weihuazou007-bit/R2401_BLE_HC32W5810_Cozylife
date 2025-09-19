@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "omw_flash.h"
+extern void delay_us(uint32_t us);
 
 #define   CMD_ONLY          0
 #define   CMD_READ          1
@@ -60,6 +61,49 @@ int flash_read_status()
     status = *(reg32_t*)(REG_CMD_REQ);
     return status;
 }
+
+
+
+__RAM_CODE_SECTION
+void flash_deep_power_down(void)
+{
+//	ATOMIC_SECTION_BEGIN();
+		
+    *(reg32_t*)(REG_CMD_TYPE) = CMD_ONLY;
+    *(reg32_t*)(REG_CMD_CODE) = 0xB9;
+    *(reg32_t*)(REG_CMD_REQ ) = 1;
+
+//	while(1 == (0x1 & flash_read_status()));
+	
+//	ATOMIC_SECTION_END();
+	
+//	delay_us(100);
+}
+
+__RAM_CODE_SECTION
+void flash_release_from_sleep_and_read_device_id(void)
+{
+//	ATOMIC_SECTION_BEGIN();
+		
+    *(reg32_t*)(REG_CMD_TYPE) = CMD_ONLY;
+    *(reg32_t*)(REG_CMD_CODE) = 0xAB;
+    *(reg32_t*)(REG_CMD_REQ ) = 1;
+	
+//    *(reg32_t*)(REG_CMD_TYPE) = CMD_ONLY;
+//    *(reg32_t*)(REG_CMD_CODE) = 0x66;
+//    *(reg32_t*)(REG_CMD_REQ ) = 1;	
+//	
+//    *(reg32_t*)(REG_CMD_TYPE) = CMD_ONLY;
+//    *(reg32_t*)(REG_CMD_CODE) = 0x99;
+//    *(reg32_t*)(REG_CMD_REQ ) = 1;	
+	
+//	while(1 == (0x1 & flash_read_status()));
+	
+//	ATOMIC_SECTION_END();
+	
+	delay_us(200);
+}
+
 
 __FLASH_RAM_CODE_SECTION
 void flash_section_erase(int addr)

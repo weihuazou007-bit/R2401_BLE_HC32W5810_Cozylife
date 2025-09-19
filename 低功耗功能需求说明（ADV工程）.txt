@@ -3,3 +3,22 @@
 3、广播包发包功能（带跳频和三通道同时发两个选项）
 4、低功耗功能
 整机功能描述：当按键（独立或矩阵）按下进行发送广播包并且亮LED灯，发送广播包完毕灯灭（不是松开按键）
+
+1.独立按键功能目前只配置了GPIO2，具体使用参考demo。
+矩阵按键的使用需要GPIO配置并配合demo中的四个宏使用：
+#define OMW_GPIO_WAKEUP_MASK  
+#define OMW_GPIO_nWAKEUP_MASK 
+#define OMW_UNUSED_GPIO_MASK     
+#define OMW_WHEN_SLEEP_GPIO_MASK 
+
+2.LED功能配置GPIO推挽输出即可。
+gpio_init配置为floating状态，驱动等级自由选择（0-3等级），然后配置输出使能，最后配置输出状态。
+以上三步为GPIO推挽输出配置
+
+3.demo中按键按下先后在广播信道37，38，39发送相同广播信息数据
+跳频使用需要注意发送频点rf_chl与白化信道(BLE信道)whiten_chl的配置。
+
+4.低功耗功能demo中已经附带。
+OTP使用只需要只需要CONFIG_OTP_PROGRAM为1，CONFIG_FLASH_PROGRAM为0。LD文件的ROM_base需要修改为0X1F800000
+flash使用需要CONFIG_OTP_PROGRAM与CONFIG_OTP_PROGRAM都为1
+目前低功耗逻辑为进入休眠前，给flash发送休眠指令。在唤醒时，在RAM中调用flash唤醒指令与OTP区域供电API。以上为demo板与5812进入低功耗的逻辑
