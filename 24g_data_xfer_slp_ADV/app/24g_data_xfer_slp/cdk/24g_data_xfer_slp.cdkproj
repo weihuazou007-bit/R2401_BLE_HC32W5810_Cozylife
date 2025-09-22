@@ -29,6 +29,10 @@
         <File Name="../../../modules/drv/t1001/t1001_gpio.c">
           <FileOption/>
         </File>
+        <File Name="../../../modules/drv/jc_key.c">
+          <FileOption/>
+        </File>
+        <File Name="../../../modules/drv/omw_wdt.c"/>
       </VirtualDirectory>
       <File Name="../../../modules/drv/omw_uart.c">
         <FileOption/>

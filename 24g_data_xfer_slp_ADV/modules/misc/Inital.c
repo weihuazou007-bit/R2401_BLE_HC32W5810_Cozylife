@@ -56,6 +56,33 @@ void KEY_statusswitch(void)
 			}	
 		else 
 			{Key_1 = 0;}
+	/*	Key_num[1] = omw_gpio_read_input_data(OMW_GPIO_PIN19);
+		if(Key_num[1]==0)
+			{
+				Key_2++;
+				if(Key_2>=4)
+				{TX_FLG = 1;Key_2 = 0;}
+			}	
+		else 
+			{Key_2=0;}
+		Key_num[2] = omw_gpio_read_input_data(OMW_GPIO_PIN20);
+		if(Key_num[2]==0)
+			{
+				Key_3++;
+				if(Key_3>=4)
+				{TX_FLG = 1;Key_3 = 0;}
+			}	
+		else 
+			{Key_3=0;}
+		Key_num[3] = omw_gpio_read_input_data(OMW_GPIO_PIN21);
+		if(Key_num[3]==0)
+			{
+				Key_4++;
+				if(Key_4>=4)
+				{TX_FLG = 1;Key_4 = 0;}
+			}	
+		else 
+			{Key_4=0;}*/
 	}
 }
 

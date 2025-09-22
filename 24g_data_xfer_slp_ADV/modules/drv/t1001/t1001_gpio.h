@@ -251,7 +251,11 @@ typedef enum
     OMW_GPIO23_PWM_7   = 7,
 }OMW_ENUM_GPIO_Func;
 
-typedef enum {LOW = 0, HIGH = !LOW} lineStatus;
+typedef enum {
+    LOW = 0, 
+    HIGH = 1,
+    TOGGLE = 2 
+} lineStatus;
 typedef enum {
           OMW_GPIO_IT_HIGH    = 0x30,
           OMW_GPIO_IT_LOW     = 0x40,

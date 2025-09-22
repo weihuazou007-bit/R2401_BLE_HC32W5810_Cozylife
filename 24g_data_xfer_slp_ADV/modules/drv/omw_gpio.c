@@ -125,10 +125,12 @@ void omw_gpio_set_output_en(OMW_ENUM_GPIO_PIN pin,FunctionalState state)
 
 void omw_gpio_set_output(OMW_ENUM_GPIO_PIN pin, lineStatus flag)
 {
-	if(flag != LOW)
+	if(flag == HIGH)
 		GPIO_INOUT ->GPIO_O |= (HIGH <<pin);
-	else
+	else if(flag == LOW)
 		GPIO_INOUT ->GPIO_O &= ~(HIGH <<pin);
+	else if(flag == TOGGLE)
+		GPIO_INOUT ->GPIO_O ^= (HIGH <<pin);
 }
 
 void omw_gpio_set_it(OMW_ENUM_GPIO_PIN pin,OMW_GPIO_IT GPIO_IT,FunctionalState NewState)

@@ -16,6 +16,17 @@
 #define OMW_BLE_CNTR_V0   //V2
 #define OMW_BLE_HOST_V0   //V1, V2
 
+#define IO_HIGH                1
+#define IO_LOW                 0
+
+#define ROLLING_CODE_ADDR1 0x1F803F14
+#define ROLLING_CODE_ADDR2 0x1F803F15
+#define ROLLING_CODE_ADDR3 0x1F803F16
+#define ROLLING_CODE_ADDR4 0x1F803F17
+#define ROLLING_CODE_ADDR5 0x1F803F18
+#define ROLLING_CODE_ADDR6 0x1F803F19
+
+#define OMW_WDT
 #define OMW_TIMER
 //#define SOP16_5812B	//5812B的SOP16封装debug打开该宏
 
