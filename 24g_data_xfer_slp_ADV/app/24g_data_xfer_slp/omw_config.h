@@ -39,9 +39,9 @@
 
 #ifndef SOP16_5812B		//*sleep_gpio_fun*****//
 #define OMW_GPIO_WAKEUP_MASK  0					//高电平唤醒使能，bit位置1对应GPIO使能，休眠时该GPIO口状态为下拉
-#define OMW_GPIO_nWAKEUP_MASK 0x000004 			//低电平唤醒使能，bit位置1对应GPIO使能，休眠时该GPIO口状态为上拉
+#define OMW_GPIO_nWAKEUP_MASK 0x00080000 			//低电平唤醒使能，bit位置1对应GPIO使能，休眠时该GPIO口状态为上拉
 #define OMW_UNUSED_GPIO_MASK     (0xC72BF8)		//工作状态时，未使用的GPIO配置宏。置0使能，使能后，如未进行单独的GPIO配置，则该GPIO状态为上电默认状态。相反置1，则保持高阻态。flash通讯脚位必须置0
-#define OMW_WHEN_SLEEP_GPIO_MASK (0xFFFFFB)		//休眠状态时，使用GPIO配置宏。置0使能，使能后，该GPIO口保持休眠前状态，与唤醒宏配合使用注意。置1，休眠时保持高阻态
+#define OMW_WHEN_SLEEP_GPIO_MASK (0xF7FFFF)		//休眠状态时，使用GPIO配置宏。置0使能，使能后，该GPIO口保持休眠前状态，与唤醒宏配合使用注意。置1，休眠时保持高阻态
 #else
 #define OMW_GPIO_WAKEUP_MASK  0
 #define OMW_GPIO_nWAKEUP_MASK 0x000004 

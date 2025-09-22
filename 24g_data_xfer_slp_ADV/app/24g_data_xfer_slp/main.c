@@ -139,10 +139,10 @@ int main(void)
         //TODO: do your bussiness		
 		KEY_statusswitch();
 		
-		if(TX_FLG)
+		if(TX_FLG)//按键按下标志位
 		{
 			TX_FLG = 0;
-			omw_gpio_set_output(OMW_GPIO_PIN19,LOW);//LED亮
+			omw_gpio_set_output(OMW_GPIO_PIN20,LOW);//LED灭
 			omw_svc_2g4_tx_data((uint8_t*)tx_ble_adv_data_buf, sizeof(tx_ble_adv_data_buf), 38, 37);
 			while(rf_2g4_mgr.status_WTR == 1){
 				__WFI();
@@ -157,7 +157,7 @@ int main(void)
 			while(rf_2g4_mgr.status_WTR == 1){
 				__WFI();
 			}
-			omw_gpio_set_output(OMW_GPIO_PIN19,LOW);//LED灭
+			omw_gpio_set_output(OMW_GPIO_PIN20,HIGH);//LED亮
 			
 			//以上为三个广播信道一起发送的示例，跳频操作需要修改tx_data第三个参数与第四参数
 			//第三参数->"t100x_hal_2g4.h"。第四参数0-39对应BLE的40个信道，40-63供2.4G私有协议使用，收发需要一致
@@ -166,14 +166,14 @@ int main(void)
 			num_timer2 = 0;
 		}
 		
-        omw_svc_2g4_rx_data((uint8_t*)rx_ble_adv_data_buf, RX_DATA_LEN, 38, 37);
+        // omw_svc_2g4_rx_data((uint8_t*)rx_ble_adv_data_buf, RX_DATA_LEN, 38, 37);
 		while(rf_2g4_mgr.status_WTR == 1) {
             __WFI();
         }
 		if(rx_ble_adv_data_buf[3] == 0x049F78AA)
 		{
 			R_LED_TIME = 0;
-			omw_gpio_set_output(OMW_GPIO_PIN19,LOW);//led标志
+			omw_gpio_set_output(OMW_GPIO_PIN20,LOW);//led标志
 		}
 		else
 		{
@@ -181,7 +181,7 @@ int main(void)
 			if(R_LED_TIME>20)
 			{
 				R_LED_TIME = 0;
-				omw_gpio_set_output(OMW_GPIO_PIN19,HIGH);//led标志
+				omw_gpio_set_output(OMW_GPIO_PIN20,HIGH);//led标志
 			}
 		}
 		

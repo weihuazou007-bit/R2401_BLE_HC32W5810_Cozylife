@@ -9,10 +9,10 @@ uint8_t Key_num[4] = {0};
 
 void hc_gpio_init(void)
 {
-	omw_gpio_init(OMW_GPIO_PIN2,OMW_GPIO_MODE_IN_PULL_UP,OMW_GPIO_DRIVE_STRENTH0);	//GPIO2上拉输入
-	omw_gpio_init(OMW_GPIO_PIN19,OMW_GPIO_MODE_IN_FLOATING,OMW_GPIO_DRIVE_STRENTH3);//GPIO19推挽输出：状态floating，output使能，输出高	
-	omw_gpio_set_output_en(OMW_GPIO_PIN19,ENABLE);
-	omw_gpio_set_output(OMW_GPIO_PIN19,HIGH);
+	omw_gpio_init(OMW_GPIO_PIN19,OMW_GPIO_MODE_IN_PULL_UP,OMW_GPIO_DRIVE_STRENTH0);	//GPIO19上拉输入
+	omw_gpio_init(OMW_GPIO_PIN20,OMW_GPIO_MODE_IN_FLOATING,OMW_GPIO_DRIVE_STRENTH3);//GPIO20推挽输出：状态floating，output使能，输出高	
+	omw_gpio_set_output_en(OMW_GPIO_PIN20,ENABLE);
+	omw_gpio_set_output(OMW_GPIO_PIN20,LOW);
 }
 
 void hc_irq_init(void)
@@ -47,7 +47,7 @@ void KEY_statusswitch(void)
 	{
 		Key_status = 0;
 		
-		Key_num[0] = omw_gpio_read_input_data(OMW_GPIO_PIN2);
+		Key_num[0] = omw_gpio_read_input_data(OMW_GPIO_PIN19);
 		if(Key_num[0]==0)
 			{
 				Key_1++;
@@ -56,39 +56,12 @@ void KEY_statusswitch(void)
 			}	
 		else 
 			{Key_1 = 0;}
-	/*	Key_num[1] = omw_gpio_read_input_data(OMW_GPIO_PIN19);
-		if(Key_num[1]==0)
-			{
-				Key_2++;
-				if(Key_2>=4)
-				{TX_FLG = 1;Key_2 = 0;}
-			}	
-		else 
-			{Key_2=0;}
-		Key_num[2] = omw_gpio_read_input_data(OMW_GPIO_PIN20);
-		if(Key_num[2]==0)
-			{
-				Key_3++;
-				if(Key_3>=4)
-				{TX_FLG = 1;Key_3 = 0;}
-			}	
-		else 
-			{Key_3=0;}
-		Key_num[3] = omw_gpio_read_input_data(OMW_GPIO_PIN21);
-		if(Key_num[3]==0)
-			{
-				Key_4++;
-				if(Key_4>=4)
-				{TX_FLG = 1;Key_4 = 0;}
-			}	
-		else 
-			{Key_4=0;}*/
 	}
 }
 
 void KEY_off_status(void)
 {
-	Key_num[0] = omw_gpio_read_input_data(OMW_GPIO_PIN2);
+	Key_num[0] = omw_gpio_read_input_data(OMW_GPIO_PIN19);
 //	Key_num[1] = omw_gpio_read_input_data(OMW_GPIO_PIN19);
 //	Key_num[2] = omw_gpio_read_input_data(OMW_GPIO_PIN20);
 //	Key_num[3] = omw_gpio_read_input_data(OMW_GPIO_PIN21);
