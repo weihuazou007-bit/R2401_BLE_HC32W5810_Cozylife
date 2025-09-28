@@ -46,7 +46,25 @@ uint8_t g_app_key_is_new_key_pressed;
 #define WDT_FEED_THRESHOLD_VALUE    500       // ms
 #define WDT_FEED_TIME               500     // ms
 #endif
-   
+   //滚码处理
+#define ROLLING_CODE_ADDR 0x1F803F10
+uint8_t Tx_Rolling_Code[8] = {0};
+void Get_Rolling_Code(void)
+{
+    uint8_t sRolling_Code[8] = {0};
+    uint32_t sRolling_sum = REG_RD(ROLLING_CODE_ADDR);
+    sRolling_Code[0] = (sRolling_sum >> 0);
+    sRolling_Code[1] = (sRolling_sum >> 8);
+    sRolling_Code[2] = (sRolling_sum >> 16);
+    sRolling_Code[3] = (sRolling_sum >> 24);
+    sRolling_sum = REG_RD(ROLLING_CODE_ADDR + 4);
+    sRolling_Code[4] = (sRolling_sum >> 0);
+    sRolling_Code[5] = (sRolling_sum >> 8);
+    sRolling_Code[6] = (sRolling_sum >> 16);
+    sRolling_Code[7] = (sRolling_sum >> 24);
+
+    memcpy(Tx_Rolling_Code, sRolling_Code, 8);
+}
 
 //only for demo
 uint8_t tx_ble_adv_data_buf[] = {
@@ -145,12 +163,12 @@ void tx_packet(void)//三个广播信道各发一个包
 void pn298_ble_tx_demo1(void)
 {
 	// MAC_ADDR=ROLLING_CODE
-	tx_ble_adv_data_buf[2] = REG_RD(ROLLING_CODE_ADDR6);
-	tx_ble_adv_data_buf[3] = REG_RD(ROLLING_CODE_ADDR5);
-	tx_ble_adv_data_buf[4] = REG_RD(ROLLING_CODE_ADDR4);
-	tx_ble_adv_data_buf[5] = REG_RD(ROLLING_CODE_ADDR3);
-	tx_ble_adv_data_buf[6] = REG_RD(ROLLING_CODE_ADDR2);
-	tx_ble_adv_data_buf[7] = REG_RD(ROLLING_CODE_ADDR1);
+	tx_ble_adv_data_buf[2] = Tx_Rolling_Code[5];
+	tx_ble_adv_data_buf[3] = Tx_Rolling_Code[4];
+	tx_ble_adv_data_buf[4] = Tx_Rolling_Code[3];
+	tx_ble_adv_data_buf[5] = Tx_Rolling_Code[2];
+	tx_ble_adv_data_buf[6] = Tx_Rolling_Code[1];
+	tx_ble_adv_data_buf[7] = Tx_Rolling_Code[0];
 
 	tx_ble_adv_data_buf[8] = 0x0B;
 	tx_ble_adv_data_buf[9] = 0xFF;
@@ -159,8 +177,8 @@ void pn298_ble_tx_demo1(void)
 	tx_ble_adv_data_buf[12] = 0x01;
 	tx_ble_adv_data_buf[13] = 0xFF;
 	// 滚码id
-	tx_ble_adv_data_buf[14] = REG_RD(ROLLING_CODE_ADDR4);
-	tx_ble_adv_data_buf[15] = REG_RD(ROLLING_CODE_ADDR3);
+	tx_ble_adv_data_buf[14] = Tx_Rolling_Code[1];
+	tx_ble_adv_data_buf[15] = Tx_Rolling_Code[0];
 
 	tx_ble_adv_data_buf[16] = 0xFF;				// 分组号，默认0xFF
 	tx_ble_adv_data_buf[17] = g_app_seq;		// 包次序号，每发一次自增
